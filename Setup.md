@@ -1,21 +1,45 @@
-### Project Setup
+# Xcode Project Setup
 
-Project Setup
+*In case you need to reconfigure the Xcode project settings (i.e importing the files into a fresh Xcode project)*
 
-If not already installed:
+### Homebrew
+Install [Home Brew](https://brew.sh) (*If not already installed*)
 
-Install Homebrew
-Install llvm and openmp
-Specify user-defined setting CC
+### LLVM and OpenMp
+Open a terminal and run: 
 
-Build Settings -> Add Build Setting -> Add User-Defined Setting -> Add CC setting with the value: /usr/local/opt/llvm/bin/clang
+`brew install llvm`
 
-Disable C/Objective-C
+`brew install libomp`
+
+### Specify user-defined setting CC
+
+*Build Settings -> Add Build Setting -> Add User-Defined Setting*
+
+Add CC setting with the value: `/usr/local/opt/llvm/bin/clang`
+
+
+### Disable C/Objective-C
 
 Build Settings -> Enable Modules (C and Objective-C) select: NO
 
-Link precompiled OpenMP library
+### Update Library Search Paths
 
-Build Settings -> Library Search Paths -> Add value /usr/local/opt/llvm/lib
+Build Settings -> Library Search Paths -> Add value `/usr/local/opt/llvm/lib`
 
-// TODO: more steps
+### Update Header Search Paths
+
+First, find which version of `clang` you have installed. One way is by running the command:
+
+`ls /usr/local/opt/llvm/lib/clang`
+
+You should have at least one subfolder with a version number (as of this writing mine is 11.0.0). 
+
+Now go to:
+
+Build Settings -> Header Search Paths -> Add value `/usr/local/opt/llvm/lib/clang/{version}/include`
+
+*where {version} is substituted with the version number from above (i.e 11.0.0)*
+
+(This allows inclusion of headers provided by llvm, i.e omp.h, so that OpenMP marks can be used in Xcode)
+
