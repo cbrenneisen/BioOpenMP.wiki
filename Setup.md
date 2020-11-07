@@ -6,40 +6,55 @@
 Install [Home Brew](https://brew.sh) (*If not already installed*)
 
 ### LLVM and OpenMp
+
 Open a terminal and run: 
-
-`brew install llvm`
-
-`brew install libomp`
+* `brew install llvm`
+* `brew install libomp`
 
 ### Specify user-defined setting CC
 
-*Build Settings -> Add Build Setting -> Add User-Defined Setting*
-
-Add CC setting with the value: `/usr/local/opt/llvm/bin/clang`
-
+* Navigate to *Build Settings -> Add Build Setting -> Add User-Defined Setting*
+* Add CC setting with the value: `/usr/local/opt/llvm/bin/clang`
 
 ### Disable C/Objective-C
 
-Build Settings -> Enable Modules (C and Objective-C) select: NO
+* Navigate to: Build Settings -> Enable Modules (C and Objective-C)
+* Set this value to `NO`
 
 ### Update Library Search Paths
 
-Build Settings -> Library Search Paths -> Add value `/usr/local/opt/llvm/lib`
+* Navigate to: *Build Settings -> Library Search Paths*
+* Add value `/usr/local/opt/llvm/lib`
 
 ### Update Header Search Paths
 
-First, find which version of `clang` you have installed. One way is by running the command:
+* Find which version of `clang` you have installed. 
+    * One way is by running the command: `ls /usr/local/opt/llvm/lib/clang`
+    * You should have at least one subfolder with a version number (as of this writing mine is 11.0.0). 
+* Navigate to *Build Settings -> Header Search Paths* 
+* Add value `/usr/local/opt/llvm/lib/clang/{version}/include`
+    * *where {version} is substituted with the version number from above (i.e 11.0.0)*
 
-`ls /usr/local/opt/llvm/lib/clang`
+(This allows inclusion of headers provided by llvm, i.e omp.h, so that OpenMP can be used in Xcode)
 
-You should have at least one subfolder with a version number (as of this writing mine is 11.0.0). 
+### Compilation flag
 
-Now go to:
+* Navigate to *Build Settings -> Apple LLVM Custom Compiler Flags -> Other CFlags* 
+* Add `-fopenmp` flag
 
-Build Settings -> Header Search Paths -> Add value `/usr/local/opt/llvm/lib/clang/{version}/include`
+(This compiles the executable with the -fopenmp flag - same as from the command line or makefile)
 
-*where {version} is substituted with the version number from above (i.e 11.0.0)*
+### Link OpenMP dynamically
 
-(This allows inclusion of headers provided by llvm, i.e omp.h, so that OpenMP marks can be used in Xcode)
+* Navigate to `/usr/local/opt/llvm/lib/` and find the `.dylib` file for OpenMP 
+    * (Possible files here are `libomp.dylib`, `libiomp5.dylib`, etc)
 
+* Navigate to: *Build Phases -> Link Binary With Libraries*
+* Drag the `.dylib` from the first step into this section (or use the `+` to add manually)
+
+
+### Disable Library Validation
+
+* Navigate to *Signing & Capabilities -> Hardened Runtime -> Runtime Exceptions*
+* Check the box for `Disable Library Validation`
+(Otherwise Xcode may block the library from linking)
